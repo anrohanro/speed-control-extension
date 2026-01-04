@@ -1,55 +1,102 @@
-# Gemini OCR (Windows hotkey → screenshot → Gemini OCR → clipboard)
 
-This small utility captures a region screenshot on Windows and sends the image to Google Gemini (via the `genai` Python client) to extract text (OCR). The extracted text is automatically copied to the Windows clipboard.
+# 🎬 Video Speed Slider – Chrome Extension
 
-Files added
+A simple Chrome extension that lets you **control the playback speed of any HTML5 video** on the current tab using an easy-to-use slider.
+Perfect for speeding up lectures, tutorials, and long videos beyond the default limits.
 
-- `gemini_ocr.ahk` — AutoHotkey script that listens for `Ctrl + Win + S`, triggers the snip UI, saves the clipboard image, and calls the Python backend.
-- `gemini_ocr.py` — Python script that sends the image to the Gemini Vision model using the `genai` client and copies returned text to clipboard.
-- `requirements.txt` — Python dependencies.
+---
 
-Quick install
+## ✨ Features
 
-1. Install AutoHotkey: https://www.autohotkey.com/
-2. Install Python 3.9+ and ensure `python` is on your PATH.
-3. From PowerShell, install Python deps:
+* 🎚️ Slider-based speed control
+* ⚡ Supports playback speed from **1.5× to 5×**
+* 🎯 Works on any website with an HTML5 `<video>` element
+* 🧠 Lightweight, no background scripts
+* 🔒 No data collection, fully local
 
-```powershell
-python -m pip install -r requirements.txt
+---
+
+## 📂 Project Structure
+
+```
+video-speed-slider/
+│
+├── manifest.json
+├── popup.html
+├── popup.js
+└── README.md
 ```
 
-4. Set your Gemini API key in an environment variable `GEMINI_API_KEY` (System or User environment variables).
+---
 
-5. Double-click `gemini_ocr.ahk` to run the AutoHotkey script. You can create a shortcut to this file in your Startup folder to run at logon.
+## 🧩 How It Works
 
-Usage
+* The extension adds a **popup UI** with a range slider.
+* When the slider is moved:
 
-1. Press `Ctrl + Win + S`.
-2. Select a rectangular region with the snip tool.
-3. Wait briefly; a tray tip will indicate `OCR copied to clipboard.`
-4. Paste (`Ctrl + V`) into Notepad.
+  * It injects a small script into the **active tab**
+  * Finds the `<video>` element
+  * Updates its `playbackRate` dynamically
 
-Notes
+---
 
-- The Python script uses the `genai` client and model `gemini-2.5-flash` by default. You can override the model by setting environment variable `GEMINI_MODEL`.
-- If `GEMINI_API_KEY` is set it will be passed to the client; otherwise the `genai` client default credentials behavior is used.
-- If you prefer not to use `pyperclip`, the script falls back to the Windows `clip` command.
+## 🛠️ Files Explained
 
-Troubleshooting
+### `manifest.json`
 
-- If the AHK script reports a PowerShell error, confirm `powershell` is in PATH and allowed to access the clipboard.
-- If the Python script fails, run it manually to see errors:
+Defines the extension metadata, permissions, and popup UI.
+Uses **Manifest V3** and Chrome’s scripting API. 
 
-```powershell
-python .\gemini_ocr.py "C:\Users\<you>\AppData\Local\Temp\gemini_ocr.png"
-```
+---
 
-Security
+### `popup.html`
 
-- Keep `GEMINI_API_KEY` secret; do not commit it to source control.
+Creates a simple UI with:
 
-Extensions
+* A playback speed label
+* A slider (range input)
+* A real-time speed display (`1.5x`, `2.0x`, etc.) 
 
-- Add an AHK GUI to show the OCR text after capture.
-- Run the Python OCR script as a small daemon (HTTP or socket) to reduce latency.
-- Add Tesseract fallback for offline OCR.
+---
+
+### `popup.js`
+
+Handles:
+
+* Slider input events
+* Injecting JavaScript into the active tab
+* Updating the video playback speed using `chrome.scripting.executeScript` 
+
+---
+
+## 🚀 Installation (Developer Mode)
+
+1. Clone or download this repository
+2. Open **Google Chrome**
+3. Go to:
+
+   ```
+   chrome://extensions
+   ```
+4. Enable **Developer mode** (top-right)
+5. Click **Load unpacked**
+6. Select the project folder
+7. Click the extension icon and use the slider 🎚️
+
+---
+
+## ⚠️ Limitations
+
+* Works only on pages with a `<video>` element
+* If multiple videos exist, it controls the **first video found**
+* Some websites may restrict script injection
+
+---
+
+## 🧠 Future Improvements
+
+* Support multiple videos on a page
+* Remember last-used speed
+* Keyboard shortcuts
+* Preset speed buttons (2×, 3×, 4×)
+
